@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 
-interface FamilyMember {
-  id: string;
-  name: string;
+type AccountHolderType = "PF" | "PJ";
+
+interface AccountHolderProfile {
+  holderType: AccountHolderType;
+  fullName: string;
   email: string;
-  role: "OWNER" | "MEMBER" | "VIEWER";
-  allowance: string;
-  status: string;
+  document: string;
+  companyName: string;
 }
 
 interface CategoryBudget {
@@ -18,11 +19,13 @@ interface CategoryBudget {
   spent: number;
 }
 
-const INITIAL_MEMBERS: FamilyMember[] = [
-  { id: "m-1", name: "Titular Principal", email: "titular@familia.local", role: "OWNER", allowance: "Ilimitado", status: "ACTIVE" },
-  { id: "m-2", name: "Cônjuge", email: "conjuge@familia.local", role: "MEMBER", allowance: "R$ 3.500,00", status: "ACTIVE" },
-  { id: "m-3", name: "Consultor Contábil", email: "contador@familia.local", role: "VIEWER", allowance: "R$ 0,00", status: "ACTIVE" },
-];
+const INITIAL_PROFILE: AccountHolderProfile = {
+  holderType: "PF",
+  fullName: "Titular Principal",
+  email: "titular@pfm.local",
+  document: "123.456.789-00",
+  companyName: "",
+};
 
 const INITIAL_BUDGETS: CategoryBudget[] = [
   { id: "ALIMENTACAO", name: "Alimentação & Mercado", cap: 2400, spent: 1620 },
@@ -30,35 +33,30 @@ const INITIAL_BUDGETS: CategoryBudget[] = [
   { id: "LAZER", name: "Lazer & Viagens", cap: 800, spent: 840 },
 ];
 
-export default function ProfileFamilyLgpdPage() {
-  const [members, setMembers] = useState<FamilyMember[]>(INITIAL_MEMBERS);
+export default function ProfileOwnerLgpdPage() {
+  const [profile, setProfile] = useState<AccountHolderProfile>(INITIAL_PROFILE);
+  const [profileStatus, setProfileStatus] = useState<string | null>(null);
   const [budgets, setBudgets] = useState<CategoryBudget[]>(INITIAL_BUDGETS);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<"MEMBER" | "VIEWER">("MEMBER");
   const [kmsCard, setKmsCard] = useState("Nubank Ultravioleta •••• 4242");
   const [kmsStatus, setKmsStatus] = useState<string | null>(null);
   const [lgpdStatus, setLgpdStatus] = useState<string | null>(null);
   const [shredPhrase, setShredPhrase] = useState("");
 
-  function handleInvite(e: React.FormEvent) {
-    e.preventDefault();
-    if (!inviteEmail.trim()) return;
-    setMembers((prev) => [
+  function handleHolderTypeChange(holderType: AccountHolderType) {
+    setProfile((prev) => ({
       ...prev,
-      {
-        id: `m-${prev.length + 1}`,
-        name: inviteEmail.split("@")[0],
-        email: inviteEmail.trim(),
-        role: inviteRole,
-        allowance: inviteRole === "VIEWER" ? "R$ 0,00" : "R$ 1.500,00",
-        status: "INVITED",
-      },
-    ]);
-    setInviteEmail("");
+      holderType,
+      document: holderType === "PJ" ? "12.345.678/0001-90" : "123.456.789-00",
+      companyName: holderType === "PJ" ? prev.companyName || "Consultoria Financeira Ltda" : "",
+    }));
+    setProfileStatus(null);
   }
 
-  function handleRemoveMember(id: string) {
-    setMembers((prev) => prev.filter((m) => m.id !== id));
+  function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    if (!profile.fullName.trim() || !profile.document.trim()) return;
+    const label = profile.holderType === "PJ" ? "Pessoa Jurídica (PJ)" : "Pessoa Física (PF)";
+    setProfileStatus(`Perfil ${label} salvo com isolamento RLS exclusivo do titular (OWNER).`);
   }
 
   function handleCapChange(id: string, delta: number) {
@@ -72,75 +70,116 @@ export default function ProfileFamilyLgpdPage() {
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-[#DEFF8B] text-[#141D14]">
-            Jornada 5 • US-13
+            Jornada 5 • US-13 (Single-Owner PF/PJ)
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141D14] mt-1">
-            Central de Perfil, Família &amp; Governança LGPD
+            Central de Perfil do Titular (PF/PJ) &amp; Governança LGPD
           </h1>
           <p className="text-sm text-[#4A5A4A]">
-            Papéis RBAC familiares, tetos por categoria, cofre KMS de cartões e exclusão criptográfica.
+            Titular único (Pessoa Física ou Jurídica), tetos por categoria, cofre KMS de cartões e exclusão criptográfica.
           </p>
         </div>
       </header>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {/* Membros Familiares */}
+        {/* Perfil do Titular Único (PF / PJ) */}
         <section className="rounded-2xl bg-[#FFFFFF] border border-[#E2E9DC] p-5 space-y-4 shadow-sm">
-          <h2 className="text-lg font-semibold text-[#141D14]">Membros Familiares (RBAC)</h2>
-          <div className="space-y-2.5">
-            {members.map((m) => (
-              <div
-                key={m.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E9DC] bg-[#F7F9F5] p-3"
-              >
-                <div>
-                  <div className="font-semibold text-sm text-[#141D14]">{m.name}</div>
-                  <div className="text-xs text-[#4A5A4A]">{m.email}</div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#DEFF8B] text-[#141D14]">
-                    {m.role}
-                  </span>
-                  <span className="text-xs tabular-nums font-medium text-[#141D14]">
-                    {m.allowance}
-                  </span>
-                  {m.role !== "OWNER" && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveMember(m.id)}
-                      className="text-xs px-2 py-1 rounded-lg border border-[#FF5D6C]/40 text-[#FF5D6C] hover:bg-[#FF5D6C]/10"
-                    >
-                      Remover
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-[#141D14]">
+              Titular da Conta (Single-Owner)
+            </h2>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#DEFF8B] text-[#141D14]">
+              OWNER • {profile.holderType}
+            </span>
           </div>
 
-          <form onSubmit={handleInvite} className="flex flex-col sm:flex-row gap-2 pt-2">
-            <input
-              type="email"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-              placeholder="convidado@familia.com"
-              className="flex-1 rounded-xl border border-[#E2E9DC] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141D14]"
-            />
-            <select
-              value={inviteRole}
-              onChange={(e) => setInviteRole(e.target.value as "MEMBER" | "VIEWER")}
-              className="rounded-xl border border-[#E2E9DC] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141D14]"
-            >
-              <option value="MEMBER">MEMBER</option>
-              <option value="VIEWER">VIEWER</option>
-            </select>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de Titularidade">
             <button
-              type="submit"
-              className="rounded-xl bg-[#8CBA51] hover:bg-[#7aa842] text-white font-semibold text-sm px-4 py-2 transition-colors"
+              type="button"
+              onClick={() => handleHolderTypeChange("PF")}
+              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                profile.holderType === "PF"
+                  ? "border-[#8CBA51] bg-[#DEFF8B]/50 text-[#141D14]"
+                  : "border-[#E2E9DC] bg-[#F7F9F5] text-[#4A5A4A]"
+              }`}
             >
-              Convidar
+              PF — Pessoa Física
             </button>
+            <button
+              type="button"
+              onClick={() => handleHolderTypeChange("PJ")}
+              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                profile.holderType === "PJ"
+                  ? "border-[#8CBA51] bg-[#DEFF8B]/50 text-[#141D14]"
+                  : "border-[#E2E9DC] bg-[#F7F9F5] text-[#4A5A4A]"
+              }`}
+            >
+              PJ — Pessoa Jurídica
+            </button>
+          </div>
+
+          <form onSubmit={handleSaveProfile} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="holder-name" className="block text-xs font-medium text-[#4A5A4A] mb-1">
+                  Nome do Titular
+                </label>
+                <input
+                  id="holder-name"
+                  type="text"
+                  value={profile.fullName}
+                  onChange={(e) => setProfile((prev) => ({ ...prev, fullName: e.target.value }))}
+                  className="w-full rounded-xl border border-[#E2E9DC] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141D14]"
+                />
+              </div>
+              <div>
+                <label htmlFor="holder-doc" className="block text-xs font-medium text-[#4A5A4A] mb-1">
+                  {profile.holderType === "PJ" ? "CNPJ" : "CPF"}
+                </label>
+                <input
+                  id="holder-doc"
+                  type="text"
+                  value={profile.document}
+                  onChange={(e) => setProfile((prev) => ({ ...prev, document: e.target.value }))}
+                  className="w-full rounded-xl border border-[#E2E9DC] bg-[#FFFFFF] px-3 py-2 text-sm font-mono text-[#141D14]"
+                />
+              </div>
+            </div>
+
+            {profile.holderType === "PJ" && (
+              <div>
+                <label htmlFor="holder-company" className="block text-xs font-medium text-[#4A5A4A] mb-1">
+                  Razão Social
+                </label>
+                <input
+                  id="holder-company"
+                  type="text"
+                  value={profile.companyName}
+                  onChange={(e) => setProfile((prev) => ({ ...prev, companyName: e.target.value }))}
+                  placeholder="Razão Social da Empresa"
+                  className="w-full rounded-xl border border-[#E2E9DC] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141D14]"
+                />
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span className="text-xs text-[#4A5A4A]">
+                Tenant isolado via PostgreSQL RLS • E-mail: <strong>{profile.email}</strong>
+              </span>
+              <button
+                type="submit"
+                className="rounded-xl bg-[#8CBA51] hover:bg-[#7aa842] text-white font-semibold text-sm px-4 py-2 transition-colors"
+              >
+                Salvar Perfil
+              </button>
+            </div>
           </form>
+
+          {profileStatus && (
+            <div className="text-xs font-medium text-[#141D14] bg-[#DEFF8B]/50 p-2.5 rounded-lg">
+              {profileStatus}
+            </div>
+          )}
         </section>
 
         {/* Tetos por Categoria */}

@@ -6,7 +6,7 @@ import { QueryProvider } from "@/lib/api/QueryProvider";
 export const metadata: Metadata = {
   title: "PFM Core Banking V3 — Organic Financial Pulse",
   description:
-    "Plataforma Executiva Familiar: Termômetro Preditivo, Matriz Multi-Cartões, Ingestão PDF RAM, Simulador 30 Anos, Perfil/Família LGPD e Painel SaaS Admin",
+    "Plataforma Executiva Multi-Tenant (PF/PJ): Termômetro Preditivo, Matriz Multi-Cartões, Ingestão PDF RAM, Simulador 30 Anos, Perfil do Titular LGPD e Painel SaaS Admin",
 };
 
 export default function RootLayout({
