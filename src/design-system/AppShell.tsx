@@ -38,7 +38,7 @@ const NAV_ITEMS = [
   { href: "/inbox", label: "Inbox IA", icon: Inbox },
   { href: "/nfce", label: "Radar NFC-e", icon: Receipt },
   { href: "/contracts", label: "Contratos 30 Anos", icon: FileSpreadsheet },
-  { href: "/family", label: "Família & LGPD", icon: Users },
+  { href: "/profile", label: "Perfil (PF/PJ) & LGPD", icon: Users },
   { href: "/admin", label: "SaaS Admin", icon: ShieldCheck },
 ];
 
@@ -249,7 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-[#5A6B5A]"
         >
           <Users className="h-4 w-4" />
-          Família
+          Perfil
         </Link>
       </nav>
 

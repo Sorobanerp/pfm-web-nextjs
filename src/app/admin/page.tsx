@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 
-type Plan = "FREE" | "INDIVIDUAL_PRO" | "FAMILY_PLUS";
+type Plan = "FREE" | "INDIVIDUAL_PRO" | "BUSINESS_PJ";
 type SubStatus = "TRIAL" | "ACTIVE" | "PAST_DUE" | "SUSPENDED";
 
 interface TenantRow {
   tenantId: string;
-  familyLabel: string;
+  tenantLabel: string;
   plan: Plan;
   status: SubStatus;
   pdfQuotaUsed: number;
@@ -15,9 +15,9 @@ interface TenantRow {
 }
 
 const INITIAL_TENANTS: TenantRow[] = [
-  { tenantId: "11111111-••••-1111", familyLabel: "Tenant #001 (Piloto)", plan: "FAMILY_PLUS", status: "ACTIVE", pdfQuotaUsed: 4, pdfQuotaMax: 999 },
-  { tenantId: "22222222-••••-2222", familyLabel: "Tenant #002", plan: "INDIVIDUAL_PRO", status: "TRIAL", pdfQuotaUsed: 2, pdfQuotaMax: 999 },
-  { tenantId: "33333333-••••-3333", familyLabel: "Tenant #003", plan: "FREE", status: "PAST_DUE", pdfQuotaUsed: 3, pdfQuotaMax: 3 },
+  { tenantId: "11111111-••••-1111", tenantLabel: "Tenant #001 (Piloto PJ)", plan: "BUSINESS_PJ", status: "ACTIVE", pdfQuotaUsed: 4, pdfQuotaMax: 999 },
+  { tenantId: "22222222-••••-2222", tenantLabel: "Tenant #002 (PF)", plan: "INDIVIDUAL_PRO", status: "TRIAL", pdfQuotaUsed: 2, pdfQuotaMax: 999 },
+  { tenantId: "33333333-••••-3333", tenantLabel: "Tenant #003 (PF)", plan: "FREE", status: "PAST_DUE", pdfQuotaUsed: 3, pdfQuotaMax: 3 },
 ];
 
 export default function SaasAdminPage() {
@@ -92,22 +92,22 @@ export default function SaasAdminPage() {
             {tenants.map((t) => (
               <tr key={t.tenantId}>
                 <td className="py-3 pr-4 font-mono text-xs text-[#4A5A4A]">{t.tenantId}</td>
-                <td className="py-3 pr-4 font-medium text-[#141D14]">{t.familyLabel}</td>
+                <td className="py-3 pr-4 font-medium text-[#141D14]">{t.tenantLabel}</td>
                 <td className="py-3 pr-4">
                   <select
-                    aria-label={`Plano de ${t.familyLabel}`}
+                    aria-label={`Plano de ${t.tenantLabel}`}
                     value={t.plan}
                     onChange={(e) => updatePlan(t.tenantId, e.target.value as Plan)}
                     className="rounded-lg border border-[#E2E9DC] bg-[#F7F9F5] px-2.5 py-1 text-xs font-medium text-[#141D14]"
                   >
                     <option value="FREE">FREE</option>
                     <option value="INDIVIDUAL_PRO">INDIVIDUAL_PRO</option>
-                    <option value="FAMILY_PLUS">FAMILY_PLUS</option>
+                    <option value="BUSINESS_PJ">BUSINESS_PJ</option>
                   </select>
                 </td>
                 <td className="py-3 pr-4">
                   <select
-                    aria-label={`Status de ${t.familyLabel}`}
+                    aria-label={`Status de ${t.tenantLabel}`}
                     value={t.status}
                     onChange={(e) => updateStatus(t.tenantId, e.target.value as SubStatus)}
                     className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${

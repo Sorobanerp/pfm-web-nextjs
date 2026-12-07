@@ -8,7 +8,7 @@ export const NAV_ITEMS = [
   { href: "/cards", label: "2. Matriz Multi-Cartões", short: "Cartões" },
   { href: "/inbox", label: "3. Ingestão PDF & Inbox IA", short: "Inbox IA" },
   { href: "/contracts", label: "4. Simulador 30 Anos", short: "Contratos" },
-  { href: "/profile", label: "5. Perfil, Família & LGPD", short: "Perfil" },
+  { href: "/profile", label: "5. Perfil (PF/PJ) & LGPD", short: "Perfil" },
   { href: "/admin", label: "6. Painel SaaS Admin", short: "Admin" },
 ];
 
