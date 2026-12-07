@@ -8,7 +8,7 @@ import { PulseBadge } from "@/design-system";
 import { evaluatePasswordStrength } from "@/lib/api/passwordStrength";
 import { REGISTER_DRAFT_KEY } from "@/lib/api/session";
 
-type PlanOption = "FREE" | "INDIVIDUAL_PRO" | "FAMILY_PLUS";
+type PlanOption = "FREE" | "INDIVIDUAL_PRO" | "BUSINESS_PJ";
 
 const PLANS: Array<{
   id: PlanOption;
@@ -16,9 +16,9 @@ const PLANS: Array<{
   priceBRL: string;
   desc: string;
 }> = [
-  { id: "FREE", name: "Grátis", priceBRL: "R$ 0,00/mês", desc: "1 cartão e visão mensal essencial." },
-  { id: "INDIVIDUAL_PRO", name: "Individual Pro", priceBRL: "R$ 29,90/mês", desc: "Importação PDF RAM + Radar NFC-e + Simulador 30 anos." },
-  { id: "FAMILY_PLUS", name: "Família Plus", priceBRL: "R$ 49,90/mês", desc: "Até 5 membros, tetos por categoria e governança familiar." },
+  { id: "FREE", name: "Grátis", priceBRL: "R$ 0,00/mês", desc: "1 cartão e visão mensal essencial para Pessoa Física (PF)." },
+  { id: "INDIVIDUAL_PRO", name: "Individual Pro", priceBRL: "R$ 29,90/mês", desc: "Importação PDF RAM + Radar NFC-e + Simulador 30 anos (PF)." },
+  { id: "BUSINESS_PJ", name: "Empresarial PJ", priceBRL: "R$ 49,90/mês", desc: "Gestão dedicada para CNPJ, tetos por categoria e governança fiscal." },
 ];
 
 export default function RegisterPage() {
@@ -27,7 +27,7 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [plan, setPlan] = useState<PlanOption>("FAMILY_PLUS");
+  const [plan, setPlan] = useState<PlanOption>("INDIVIDUAL_PRO");
   const [lgpdConsent, setLgpdConsent] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -80,7 +80,7 @@ export default function RegisterPage() {
           {step === 3 && "Privacidade LGPD e confirmação"}
         </h1>
         <p className="mt-1 text-sm text-[#5A6B5A]">
-          {step === 1 && "Seus dados ficam isolados por família com criptografia Zero-Trust."}
+          {step === 1 && "Seus dados ficam isolados por titular (PF/PJ) com criptografia Zero-Trust."}
           {step === 2 && "Todos os valores são transparentes em BRL (R$). Você pode trocar depois."}
           {step === 3 && "Você tem controle total sobre exportação e exclusão definitiva dos dados."}
         </p>
@@ -111,7 +111,7 @@ export default function RegisterPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="mariana@familia.com.br"
+                  placeholder="mariana@empresa.com.br"
                   className="w-full rounded-2xl border border-[#E6ECE2] px-4 py-3 text-sm outline-none focus:border-[#8CBA51]"
                 />
               </div>
@@ -179,7 +179,7 @@ export default function RegisterPage() {
                 <p className="font-semibold text-[#141D14]">Compromisso Zero-Trust LGPD:</p>
                 <ul className="mt-2 list-disc space-y-1 pl-4">
                   <li>Faturas PDF processadas 100% em RAM com descarte imediato.</li>
-                  <li>Chave criptográfica dedicada por família (Crypto-Shredding Art. 18).</li>
+                  <li>Chave criptográfica dedicada por titular (Crypto-Shredding Art. 18).</li>
                   <li>Nenhum administrador da plataforma lê seus extratos privados.</li>
                 </ul>
               </div>

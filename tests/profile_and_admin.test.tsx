@@ -1,36 +1,39 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import ProfileFamilyLgpdPage from "@/app/profile/page";
+import ProfileOwnerLgpdPage from "@/app/profile/page";
 import SaasAdminPage from "@/app/admin/page";
 
-describe("ProfileFamilyLgpdPage (Journey 5 - US-13)", () => {
-  it("supports inviting/removing members, adjusting budget caps, KMS vault, LGPD export and Crypto-Shredding", () => {
-    render(<ProfileFamilyLgpdPage />);
-    expect(screen.getByText(/Central de Perfil, Família & Governança LGPD/i)).toBeInTheDocument();
+describe("ProfileOwnerLgpdPage (Journey 5 - US-13 Single-Owner PF/PJ)", () => {
+  it("supports PF/PJ single-owner profile management, budget caps, KMS vault, LGPD export and Crypto-Shredding", () => {
+    render(<ProfileOwnerLgpdPage />);
+    expect(screen.getByText(/Central de Perfil do Titular \(PF\/PJ\) & Governança LGPD/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Convidar" })).not.toBeInTheDocument();
 
-    // Empty invite submit does nothing
-    const inviteBtn = screen.getByRole("button", { name: "Convidar" });
-    fireEvent.click(inviteBtn);
+    // Save default PF profile
+    const nameInput = screen.getByLabelText("Nome do Titular");
+    const docInput = screen.getByLabelText("CPF");
+    fireEvent.change(nameInput, { target: { value: "Carlos Dantas" } });
+    fireEvent.change(docInput, { target: { value: "111.222.333-44" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar Perfil" }));
+    expect(screen.getByText(/Perfil Pessoa Física \(PF\) salvo/)).toBeInTheDocument();
 
-    // Invite VIEWER
-    const emailInput = screen.getByPlaceholderText("convidado@familia.local" === "convidado@familia.local" ? "convidado@familia.com" : "");
-    const roleSelect = screen.getAllByRole("combobox")[0];
-    fireEvent.change(emailInput, { target: { value: "filho@familia.com" } });
-    fireEvent.change(roleSelect, { target: { value: "VIEWER" } });
-    fireEvent.click(inviteBtn);
-    expect(screen.getByText("filho@familia.com")).toBeInTheDocument();
+    // Empty name submit does nothing
+    fireEvent.change(nameInput, { target: { value: "   " } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar Perfil" }));
 
-    // Invite MEMBER
-    fireEvent.change(emailInput, { target: { value: "irma@familia.com" } });
-    fireEvent.change(roleSelect, { target: { value: "MEMBER" } });
-    fireEvent.click(inviteBtn);
-    expect(screen.getByText("irma@familia.com")).toBeInTheDocument();
+    // Switch to PJ and save
+    fireEvent.click(screen.getByRole("button", { name: "PJ — Pessoa Jurídica" }));
+    expect(screen.getByLabelText("CNPJ")).toBeInTheDocument();
+    const companyInput = screen.getByLabelText("Razão Social");
+    fireEvent.change(nameInput, { target: { value: "Carlos Dantas" } });
+    fireEvent.change(companyInput, { target: { value: "Dantas Tech Ltda" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar Perfil" }));
+    expect(screen.getByText(/Perfil Pessoa Jurídica \(PJ\) salvo/)).toBeInTheDocument();
 
-    // Remove a member
-    const removeButtons = screen.getAllByRole("button", { name: "Remover" });
-    fireEvent.click(removeButtons[0]);
-    expect(screen.queryByText("conjuge@familia.local")).not.toBeInTheDocument();
+    // Switch back to PF
+    fireEvent.click(screen.getByRole("button", { name: "PF — Pessoa Física" }));
+    expect(screen.getByLabelText("CPF")).toBeInTheDocument();
 
     // Increment budget cap
     const addBudgetButtons = screen.getAllByRole("button", { name: "+R$ 100" });
@@ -38,7 +41,7 @@ describe("ProfileFamilyLgpdPage (Journey 5 - US-13)", () => {
     expect(screen.getByText("R$ 1620.00 / R$ 2500.00")).toBeInTheDocument();
 
     // KMS card selection & update
-    const kmsSelect = screen.getAllByRole("combobox")[1];
+    const kmsSelect = screen.getByRole("combobox");
     fireEvent.change(kmsSelect, { target: { value: "Itaú Personnalité •••• 8810" } });
     fireEvent.click(screen.getByRole("button", { name: "Atualizar Senha KMS" }));
     expect(screen.getByText(/cifrada via AWS KMS/)).toBeInTheDocument();
@@ -64,19 +67,19 @@ describe("SaasAdminPage (Journey 6 - US-12)", () => {
     expect(screen.getByText(/Painel SaaS Admin & Saúde Global do Produto/i)).toBeInTheDocument();
     expect(screen.getByText("1 / 3")).toBeInTheDocument();
 
-    const planSelect = screen.getByLabelText("Plano de Tenant #003");
-    fireEvent.change(planSelect, { target: { value: "FAMILY_PLUS" } });
+    const planSelect = screen.getByLabelText("Plano de Tenant #003 (PF)");
+    fireEvent.change(planSelect, { target: { value: "BUSINESS_PJ" } });
     expect(screen.getByText("3 / 999")).toBeInTheDocument();
 
-    const planSelect1 = screen.getByLabelText("Plano de Tenant #001 (Piloto)");
+    const planSelect1 = screen.getByLabelText("Plano de Tenant #001 (Piloto PJ)");
     fireEvent.change(planSelect1, { target: { value: "FREE" } });
     expect(screen.getByText("4 / 3")).toBeInTheDocument();
 
-    const statusSelect3 = screen.getByLabelText("Status de Tenant #003");
+    const statusSelect3 = screen.getByLabelText("Status de Tenant #003 (PF)");
     fireEvent.change(statusSelect3, { target: { value: "SUSPENDED" } });
     expect(statusSelect3.className).toContain("bg-[#FF5D6C]");
 
-    const statusSelect2 = screen.getByLabelText("Status de Tenant #002");
+    const statusSelect2 = screen.getByLabelText("Status de Tenant #002 (PF)");
     fireEvent.change(statusSelect2, { target: { value: "ACTIVE" } });
     expect(screen.getByText("2 / 3")).toBeInTheDocument();
   });
